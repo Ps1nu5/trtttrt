@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Домашний Бар</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0d0b;
+    --surface: #161410;
+    --border: rgba(255,255,255,0.07);
+    --text: rgba(255,255,255,0.88);
+    --muted: rgba(255,255,255,0.38);
+    --faint: rgba(255,255,255,0.06);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 0 0 80px;
+    font-size: 20em;
+  }
+
+  /* HEADER */
+  header {
+    padding: 56px 32px 40px;
+    max-width: 900px;
+    margin: 0 auto;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .header-left {}
+
+  .eyebrow {
+    font-size: 9px;
+    letter-spacing: 0.35em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 46px);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--muted);
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .filter-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    padding: 6px 14px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+  .filter-btn:hover { border-color: rgba(255,255,255,0.2); color: rgba(255,255,255,0.6); }
+  .filter-btn.active { background: white; color: #0e0d0b; border-color: white; }
+
+  /* GRID */
+  .grid {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 32px 24px 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 2px;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.25s, transform 0.25s;
+    position: relative;
+  }
+
+  .card:hover { border-color: rgba(255,255,255,0.18); transform: translateY(-2px); }
+  .card.open { border-color: rgba(255,255,255,0.22); }
+
+  .card-accent {
+    height: 3px;
+    width: 100%;
+  }
+
+  .card-head {
+    padding: 20px 22px 16px;
+  }
+
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .card-num {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  .method-tag {
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    padding: 3px 8px;
+    border-radius: 1px;
+    font-weight: 500;
+  }
+
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+    line-height: 1.2;
+    margin-bottom: 6px;
+  }
+
+  .card-tagline {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.55;
+    font-style: italic;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .card-footer {
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid var(--border);
+  }
+
+  .glass-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .toggle-icon {
+    font-size: 18px;
+    color: var(--muted);
+    transition: transform 0.3s;
+    line-height: 1;
+  }
+  .card.open .toggle-icon { transform: rotate(45deg); }
+
+  /* EXPANDED */
+  .card-body {
+    display: none;
+    padding: 0 22px 22px;
+    border-top: 1px solid var(--border);
+  }
+  .card.open .card-body { display: block; }
+
+  .section-label {
+    font-size: 9px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 18px 0 10px;
+  }
+
+  .ingredient-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--faint);
+    gap: 10px;
+  }
+
+  .ing-name { font-size: 12px; color: rgba(255,255,255,0.65); }
+  .ing-amount { font-size: 11px; white-space: nowrap; }
+
+  .step-row {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 8px;
+    align-items: flex-start;
+  }
+
+  .step-num { font-size: 10px; color: var(--muted); min-width: 16px; margin-top: 1px; }
+  .step-text { font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.55; }
+
+  .tip-box {
+    margin-top: 16px;
+    padding: 10px 12px;
+    background: var(--faint);
+    border-radius: 3px;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+    font-style: italic;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .hidden { display: none; }
+
+  @media (max-width: 500px) {
+    header { padding: 36px 20px 28px; }
+    .grid { padding: 20px 16px 0; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="eyebrow">Домашний бар · Build & Stir</div>
+    <h1>Небанальные<br><em>коктейли</em></h1>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filter('all', this)">Все</button>
+    <button class="filter-btn" onclick="filter('BUILD', this)">Build</button>
+    <button class="filter-btn" onclick="filter('STIR', this)">Stir</button>
+    <button class="filter-btn" onclick="filter('gin', this)">Джин</button>
+    <button class="filter-btn" onclick="filter('rum', this)">Ром</button>
+    <button class="filter-btn" onclick="filter('whisky', this)">Виски</button>
+  </div>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<script>
+const cocktails = [
+  {
+    id: 1, name: "Dark Fog", method: "BUILD",
+    glass: "Хайбол", base: "whisky",
+    accent: "#c9a84c", accentBg: "rgba(201,168,76,0.12)",
+    tagline: "Кофейная глубина, виски и кола — почти как Negroni в длинном формате",
+    ingredients: [
+      ["Виски (бурбон)", "45 мл"],
+      ["Кофейный ликёр", "20 мл"],
+      ["Лимонный сок", "10 мл"],
+      ["Сахарный сироп", "15 мл"],
+      ["Кола", "90 мл"],
+      ["Лёд", "полный стакан"],
+    ],
+    steps: [
+      "Наполнить стакан льдом до краёв",
+      "Влить виски, кофейный ликёр, лимонный сок и сироп",
+      "Долить колой по стенке стакана",
+      "Один плавный оборот барной ложкой снизу вверх",
+      "Украсить долькой лимона или цедрой",
+    ],
+    tip: "Чем темнее бурбон — тем насыщеннее вкус. Попробуйте с ванильным сиропом."
+  },
+  {
+    id: 2, name: "Rum Smoke", method: "BUILD",
+    glass: "Хайбол", base: "rum",
+    accent: "#e07b39", accentBg: "rgba(224,123,57,0.12)",
+    tagline: "Ром и кофейный ликёр на содовой — почти эспрессо-тоник, но темнее",
+    ingredients: [
+      ["Тёмный ром", "45 мл"],
+      ["Кофейный ликёр", "20 мл"],
+      ["Лимонный сок", "15 мл"],
+      ["Содовая", "90 мл"],
+      ["Лёд", "полный стакан"],
+    ],
+    steps: [
+      "Наполнить стакан льдом",
+      "Влить ром, кофейный ликёр и лимонный сок",
+      "Долить содовой по краю, не перемешивать",
+      "Отжать цедру лимона над стаканом, бросить внутрь",
+    ],
+    tip: "Если есть карамельный сироп — добавьте 5 мл. Станет десертным."
+  },
+  {
+    id: 3, name: "Gin Mist", method: "STIR",
+    glass: "Олд-фэшн", base: "gin",
+    accent: "#6db87a", accentBg: "rgba(109,184,122,0.1)",
+    tagline: "Ботанический, чистый — вкус джина раскрыт без лишнего шума",
+    ingredients: [
+      ["Джин", "60 мл"],
+      ["Трипл-сек", "20 мл"],
+      ["Лимонный сок", "15 мл"],
+      ["Сироп (розмарин/базилик)", "10 мл"],
+      ["Лёд", "2 крупных кубика"],
+    ],
+    steps: [
+      "Положить в стакан 1–2 крупных кубика льда",
+      "Влить все ингредиенты",
+      "Перемешать барной ложкой 30 секунд — медленно, по кругу",
+      "Не процеживать. Украсить веточкой или цедрой",
+    ],
+    tip: "Сироп из розмарина делает коктейль почти средиземноморским. Очень необычно."
+  },
+  {
+    id: 4, name: "White Mist", method: "STIR",
+    glass: "Nick & Nora / Мартини", base: "gin",
+    accent: "#89b4e8", accentBg: "rgba(137,180,232,0.1)",
+    tagline: "Изящный миндально-цитрусовый — напоминает White Lady, но с характером",
+    ingredients: [
+      ["Джин", "40 мл"],
+      ["Трипл-сек", "20 мл"],
+      ["Амаретто*", "20 мл"],
+      ["Лимонный сок", "15 мл"],
+      ["Сахарный сироп", "5 мл"],
+      ["Лёд", "для перемешивания"],
+    ],
+    steps: [
+      "В большой стакан или шейкер насыпать лёд",
+      "Влить все ингредиенты",
+      "Перемешать 40–50 секунд — до хорошего охлаждения",
+      "Процедить в охлаждённый стакан без льда",
+    ],
+    tip: "* Амаретто — ~400₽ за бутылку. Полностью меняет глубину и сложность коктейля."
+  },
+  {
+    id: 5, name: "Spiced Sour", method: "BUILD",
+    glass: "Хайбол", base: "rum",
+    accent: "#d45f5f", accentBg: "rgba(212,95,95,0.1)",
+    tagline: "Cuba Libre на прокачке — кисло-пряный финиш, который удивит",
+    ingredients: [
+      ["Тёмный ром", "45 мл"],
+      ["Трипл-сек", "15 мл"],
+      ["Лимонный сок", "20 мл"],
+      ["Сироп (имбирь или корица)", "10 мл"],
+      ["Кола", "75 мл"],
+      ["Лёд", "полный стакан"],
+    ],
+    steps: [
+      "Наполнить стакан льдом",
+      "Влить ром, трипл-сек, лимонный сок и сироп",
+      "Долить колой по стенке, не перемешивать полностью",
+      "Один плавный оборот ложкой — оставить слои",
+    ],
+    tip: "Имбирный сироп даёт жгучий финиш. Коричный — мягкий и тёплый."
+  },
+  {
+    id: 6, name: "Cold Brew Highball", method: "BUILD",
+    glass: "Хайбол", base: "whisky",
+    accent: "#b07d4a", accentBg: "rgba(176,125,74,0.1)",
+    tagline: "Виски и кофейный ликёр на содовой — для тех, кто любит кофе и не любит скуку",
+    ingredients: [
+      ["Виски", "45 мл"],
+      ["Кофейный ликёр", "25 мл"],
+      ["Содовая", "100 мл"],
+      ["Лимонный сок", "8 мл"],
+      ["Лёд", "полный стакан"],
+    ],
+    steps: [
+      "Наполнить стакан льдом",
+      "Влить виски и кофейный ликёр",
+      "Добавить лимонный сок",
+      "Долить содовой, не трогать — пусть расслоится",
+    ],
+    tip: "Пьётся быстро, потому что вкусно. Лёд должен быть чистым и крупным."
+  },
+  {
+    id: 7, name: "Gin & Tonic Noir", method: "BUILD",
+    glass: "Бокал для вина / Хайбол", base: "gin",
+    accent: "#a78bcd", accentBg: "rgba(167,139,205,0.1)",
+    tagline: "Если спрайт заменяет тоник — и делает это неплохо",
+    ingredients: [
+      ["Джин", "50 мл"],
+      ["Трипл-сек", "15 мл"],
+      ["Спрайт", "120 мл"],
+      ["Лимонный сок", "10 мл"],
+      ["Лёд", "полный стакан"],
+    ],
+    steps: [
+      "Наполнить стакан большим количеством льда",
+      "Влить джин, трипл-сек и лимонный сок",
+      "Долить спрайтом по стенке бокала",
+      "Один оборот ложкой. Цедра лимона — обязательно",
+    ],
+    tip: "Трипл-сек добавляет апельсиновую горчинку, которой не хватает спрайту."
+  },
+  {
+    id: 8, name: "Rum Spritz", method: "BUILD",
+    glass: "Винный бокал", base: "rum",
+    accent: "#e8a84c", accentBg: "rgba(232,168,76,0.09)",
+    tagline: "Лёгкий, игристый — апероль-шпритц из того, что есть",
+    ingredients: [
+      ["Белый ром", "40 мл"],
+      ["Трипл-сек", "20 мл"],
+      ["Лимонный сок", "15 мл"],
+      ["Содовая", "80 мл"],
+      ["Сахарный сироп", "10 мл"],
+      ["Лёд", "крупный в бокале"],
+    ],
+    steps: [
+      "Положить крупный лёд в широкий бокал",
+      "Влить ром, трипл-сек, лимонный сок и сироп",
+      "Долить содовой, аккуратно перемешать",
+      "Украсить долькой лимона или апельсина",
+    ],
+    tip: "С апельсиновым сиропом вместо сахарного получится ближе к классическому шприцу."
+  },
+  {
+    id: 9, name: "Smoky Stir", method: "STIR",
+    glass: "Олд-фэшн", base: "whisky",
+    accent: "#c47a3a", accentBg: "rgba(196,122,58,0.1)",
+    tagline: "Виски и кофейный ликёр без разбавления — концентрированный, взрослый",
+    ingredients: [
+      ["Виски", "50 мл"],
+      ["Кофейный ликёр", "25 мл"],
+      ["Сахарный сироп", "5 мл"],
+      ["Лёд", "1 большой кубик"],
+    ],
+    steps: [
+      "Положить один большой кубик льда в стакан",
+      "Влить виски, ликёр и сироп",
+      "Перемешать медленно 30–40 секунд",
+      "Не процеживать. Отдыхать 1 минуту перед подачей",
+    ],
+    tip: "Это почти Black Russian, но более утончённый. Пьётся маленькими глотками."
+  },
+  {
+    id: 10, name: "Triple Gin Fizz", method: "BUILD",
+    glass: "Хайбол", base: "gin",
+    accent: "#5bb8a0", accentBg: "rgba(91,184,160,0.09)",
+    tagline: "Трёхслойный цитрусовый — кисло, сладко, газированно",
+    ingredients: [
+      ["Джин", "45 мл"],
+      ["Трипл-сек", "20 мл"],
+      ["Лимонный сок", "25 мл"],
+      ["Сахарный сироп", "15 мл"],
+      ["Содовая", "90 мл"],
+      ["Лёд", "полный стакан"],
+    ],
+    steps: [
+      "Наполнить стакан льдом",
+      "Влить джин, трипл-сек, лимонный сок, сироп",
+      "Долить содовой до краёв",
+      "Перемешать два раза — не больше",
+    ],
+    tip: "Классический gin fizz, но апельсин от трипл-сека делает его интереснее."
+  },
+  {
+    id: 11, name: "Cola Negroni", method: "STIR",
+    glass: "Олд-фэшн", base: "whisky",
+    accent: "#c94040", accentBg: "rgba(201,64,64,0.09)",
+    tagline: "Горький, тёмный — Negroni для тех, у кого нет кампари",
+    ingredients: [
+      ["Виски", "40 мл"],
+      ["Кофейный ликёр", "20 мл"],
+      ["Трипл-сек", "20 мл"],
+      ["Кола", "30 мл"],
+      ["Лёд", "крупный"],
+    ],
+    steps: [
+      "Положить крупный лёд в стакан",
+      "Влить виски, ликёр и трипл-сек",
+      "Перемешать 30 секунд",
+      "Долить колой, один плавный оборот",
+      "Цедра апельсина или лимона — финальный штрих",
+    ],
+    tip: "Горчинка от кофейного ликёра + сладость колы = что-то близкое к Negroni."
+  },
+  {
+    id: 12, name: "Rum & Sprite Sour", method: "BUILD",
+    glass: "Хайбол", base: "rum",
+    accent: "#d4c44a", accentBg: "rgba(212,196,74,0.09)",
+    tagline: "Лёгкий летний — лимонад с ромом, который не стыдно подать гостям",
+    ingredients: [
+      ["Белый ром", "45 мл"],
+      ["Лимонный сок", "20 мл"],
+      ["Сахарный сироп", "15 мл"],
+      ["Спрайт", "100 мл"],
+      ["Лёд", "полный стакан"],
+    ],
+    steps: [
+      "Наполнить стакан льдом",
+      "Влить ром, лимонный сок и сироп",
+      "Долить спрайтом по стенке",
+      "Один оборот ложкой. Долька лимона сверху",
+    ],
+    tip: "Попробуйте с мятным сиропом вместо сахарного — получится Mojito-style."
+  },
+];
+
+function renderCards(data) {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  data.forEach(c => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.id = c.id;
+    card.dataset.method = c.method;
+    card.dataset.base = c.base;
+
+    const ings = c.ingredients.map(([name, amt]) => `
+      <div class="ingredient-row">
+        <span class="ing-name">${name}</span>
+        <span class="ing-amount" style="color:${c.accent}">${amt}</span>
+      </div>`).join('');
+
+    const steps = c.steps.map((s, i) => `
+      <div class="step-row">
+        <span class="step-num">${i+1}.</span>
+        <span class="step-text">${s}</span>
+      </div>`).join('');
+
+    card.innerHTML = `
+      <div class="card-accent" style="background:${c.accent}"></div>
+      <div class="card-head">
+        <div class="card-meta">
+          <span class="card-num">${String(c.id).padStart(2,'0')}</span>
+          <span class="method-tag" style="background:${c.accentBg};color:${c.accent}">${c.method === 'STIR' ? '🥄 STIR' : '🏗 BUILD'}</span>
+        </div>
+        <div class="card-name">${c.name}</div>
+        <div class="card-tagline">${c.tagline}</div>
+      </div>
+      <div class="card-footer">
+        <span class="glass-label">${c.glass}</span>
+        <span class="toggle-icon">+</span>
+      </div>
+      <div class="card-body">
+        <div class="section-label">Ингредиенты</div>
+        ${ings}
+        <div class="section-label">Приготовление</div>
+        ${steps}
+        ${c.tip ? `<div class="tip-box">💡 ${c.tip}</div>` : ''}
+      </div>`;
+
+    card.addEventListener('click', () => {
+      card.classList.toggle('open');
+    });
+
+    grid.appendChild(card);
+  });
+}
+
+function filter(type, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const cards = document.querySelectorAll('.card');
+  cards.forEach(card => {
+    const show = type === 'all' || card.dataset.method === type || card.dataset.base === type;
+    card.style.display = show ? '' : 'none';
+  });
+}
+
+renderCards(cocktails);
+</script>
+</body>
+</html>
